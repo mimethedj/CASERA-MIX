@@ -1,0 +1,267 @@
+index_html = """<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Casera Mix - Radio en Vivo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 30px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    h1 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+    .description {
+      font-size: 14px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+      line-height: 1.4;
+    }
+    .datetime {
+      font-size: 13px;
+      color: #cbd5e1;
+      background-color: #0f172a;
+      padding: 6px 12px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 20px;
+      border: 1px solid #334155;
+    }
+    .status {
+      font-size: 15px;
+      font-weight: 600;
+      color: #00f2fe;
+      margin-bottom: 24px;
+      min-height: 22px;
+      word-break: break-word;
+    }
+    .play-btn {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #ffffff;
+      border: none;
+      border-radius: 50%;
+      width: 80px;
+      height: 80px;
+      font-size: 28px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px auto;
+      box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+    }
+    .play-btn:active {
+      transform: scale(0.95);
+    }
+    .volume-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      background-color: #0f172a;
+      padding: 10px 16px;
+      border-radius: 12px;
+    }
+    .mute-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 18px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .mute-btn:hover {
+      color: #ffffff;
+    }
+    input[type=range] {
+      flex: 1;
+      accent-color: #0072ff;
+      cursor: pointer;
+    }
+    .telegram-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      background-color: #229ED9;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="card" role="main">
+    <h1>Casera Mix</h1>
+    <p class="description">La mejor música y las mezclas en vivo las escuchas aquí</p>
+
+    <div id="datetime" class="datetime" aria-live="off">Cargando fecha y hora...</div>
+    <div id="metadata" class="status" aria-live="polite">Transmisión en directo</div>
+
+    <button id="playBtn" class="play-btn" aria-label="Reproducir Casera Mix">▶</button>
+
+    <div class="volume-container">
+      <button id="muteBtn" class="mute-btn" aria-label="Silenciar audio">🔊</button>
+      <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="1" aria-label="Control de volumen">
+    </div>
+
+    <a href="https://t.me/mimethedj" target="_blank" rel="noopener noreferrer" class="telegram-btn">
+      Contacto en Telegram
+    </a>
+  </main>
+
+  <audio id="audioPlayer" preload="none">
+    <source src="https://stream.zeno.fm/v5aa2m0kvbruv" type="audio/mpeg">
+    Tu navegador no soporta el reproductor de audio.
+  </audio>
+
+  <script>
+    const audio = document.getElementById('audioPlayer');
+    const playBtn = document.getElementById('playBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const metadata = document.getElementById('metadata');
+    const datetimeDisplay = document.getElementById('datetime');
+
+    let lastVolume = 1;
+    let currentTitle = '';
+
+    function updateDateTime() {
+      const now = new Date();
+      const optionsDate = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+      const optionsTime = { hour: '2-digit', minute: '2-digit', second: '2-digit' };
+      const dateStr = now.toLocaleDateString(undefined, optionsDate);
+      const timeStr = now.toLocaleTimeString(undefined, optionsTime);
+      datetimeDisplay.textContent = `${dateStr} - ${timeStr}`;
+    }
+    setInterval(updateDateTime, 1000);
+    updateDateTime();
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play().then(() => {
+          playBtn.textContent = '❚❚';
+          playBtn.setAttribute('aria-label', 'Pausar Casera Mix');
+        }).catch(err => {
+          console.error("Error de reproducción:", err);
+        });
+      } else {
+        audio.pause();
+        playBtn.textContent = '▶';
+        playBtn.setAttribute('aria-label', 'Reproducir Casera Mix');
+      }
+    });
+
+    volumeSlider.addEventListener('input', (e) => {
+      audio.volume = e.target.value;
+      audio.muted = (audio.volume === 0);
+      updateMuteIcon();
+    });
+
+    muteBtn.addEventListener('click', () => {
+      if (audio.muted || audio.volume === 0) {
+        audio.muted = false;
+        audio.volume = lastVolume > 0 ? lastVolume : 1;
+        volumeSlider.value = audio.volume;
+      } else {
+        lastVolume = audio.volume;
+        audio.muted = true;
+        audio.volume = 0;
+        volumeSlider.value = 0;
+      }
+      updateMuteIcon();
+    });
+
+    function updateMuteIcon() {
+      if (audio.muted || audio.volume === 0) {
+        muteBtn.textContent = '🔇';
+        muteBtn.setAttribute('aria-label', 'Activar sonido');
+      } else {
+        muteBtn.textContent = '🔊';
+        muteBtn.setAttribute('aria-label', 'Silenciar audio');
+      }
+    }
+
+    function aplicarTitulo(rawTitle) {
+      const title = (typeof rawTitle === 'string') ? rawTitle.trim() : '';
+      if (title && title !== currentTitle) {
+        currentTitle = title;
+        metadata.textContent = 'En Vivo: ' + currentTitle;
+      } else if (!currentTitle) {
+        metadata.textContent = 'Transmisión en directo';
+      }
+    }
+
+    function consultarMetadatosActuales() {
+      const sep = String.fromCharCode(10);
+      fetch('https://api.zeno.fm/mounts/metadata/subscribe/v5aa2m0kvbruv', { cache: 'no-store' })
+        .then(res => res.text())
+        .then(texto => {
+          const lineas = texto.split(sep);
+          for (let i = lineas.length - 1; i >= 0; i--) {
+            if (lineas[i].startsWith('data:')) {
+              const jsonStr = lineas[i].replace(/^data:\s*/, '').trim();
+              if (jsonStr) {
+                const parsed = JSON.parse(jsonStr);
+                if (parsed && parsed.streamTitle) {
+                  aplicarTitulo(parsed.streamTitle);
+                  break;
+                }
+              }
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    function connectMetadata() {
+      consultarMetadatosActuales();
+      setInterval(consultarMetadatosActuales, 15000);
+
+      try {
+        const eventSource = new EventSource('https://api.zeno.fm/mounts/metadata/subscribe/v5aa2m0kvbruv');
+        eventSource.onmessage = function(event) {
+          try {
+            const data = JSON.parse(event.data);
+            if (data && data.streamTitle) {
+              aplicarTitulo(data.streamTitle);
+            }
+          } catch (e) {}
+        };
+      } catch (e) {}
+    }
+    connectMetadata();
+  </script>
+</body>
+</html>
