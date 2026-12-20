@@ -140,6 +140,8 @@
       Contacto en Telegram
     </a>
       <a href="https://www.tiktok.com/@mimethedj" target="_blank" rel="noopener noreferrer" class="telegram-btn" style="background-color:#000000;margin-top:10px;">Seguir en TikTok</a>
+      <button id="shareBtn" class="telegram-btn" style="background-color:#334155;margin-top:10px;border:none;cursor:pointer;">Compartir esta página</button>
+<p id="shareStatus" aria-live="polite" style="font-size:13px;color:#94a3b8;margin-top:8px;"></p>
   </main>
 
   <audio id="audioPlayer" preload="none">
@@ -263,6 +265,21 @@
       } catch (e) {}
     }
     connectMetadata();
+      const shareBtn = document.getElementById('shareBtn');
+const shareStatus = document.getElementById('shareStatus');
+shareBtn.addEventListener('click', async () => {
+  const datos = { title: 'Casera Mix', text: 'Escucha Casera Mix, la radio de DJ Mime', url: location.href };
+  if (navigator.share) {
+    try { await navigator.share(datos); } catch (e) {}
+  } else {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      shareStatus.textContent = 'Enlace copiado.';
+    } catch (e) {
+      shareStatus.textContent = 'Copia este enlace: ' + location.href;
+    }
+  }
+});
   </script>
 </body>
 </html>
