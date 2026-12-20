@@ -276,7 +276,7 @@
       const shareBtn = document.getElementById('shareBtn');
 const shareStatus = document.getElementById('shareStatus');
 shareBtn.addEventListener('click', async () => {
-  const datos = { title: 'Casera Mix', text: 'Escucha Casera Mix, la radio de DJ Mime', url: location.href };
+  const datos = { title: 'Casera Mix', text: 'Escucha Casera Mix, la radio online', url: location.href };
   if (navigator.share) {
     try { await navigator.share(datos); } catch (e) {}
   } else {
