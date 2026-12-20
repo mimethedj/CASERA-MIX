@@ -150,6 +150,11 @@
       <a href="https://www.tiktok.com/@mimethedj" target="_blank" rel="noopener noreferrer" class="telegram-btn" style="background-color:#000000;margin-top:10px;">Seguir en TikTok</a>
       <button id="shareBtn" class="telegram-btn" style="background-color:#334155;margin-top:10px;border:none;cursor:pointer;">Compartir esta página</button>
 <p id="shareStatus" aria-live="polite" style="font-size:13px;color:#94a3b8;margin-top:8px;"></p>
+      <section id="historial" aria-labelledby="historial-titulo">
+  <h2 id="historial-titulo">Ya sonó</h2>
+  <ol id="historial-lista"></ol>
+  <p id="historial-nota">La lista se va llenando mientras la página está abierta.</p>
+</section>
   </main>
 
   <audio id="audioPlayer" preload="none">
@@ -289,5 +294,62 @@ shareBtn.addEventListener('click', async () => {
   }
 });
   </script>
+    <script>
+(function () {
+  var STATION = "v5aa2m0kvbruv";
+  var MAX = 10;
+  var KEY = "caseraMixHistorial_" + STATION;
+  var lista = document.getElementById("historial-lista");
+
+  function leer() {
+    try {
+      return JSON.parse(localStorage.getItem(KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function guardar(h) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(h));
+    } catch (e) {}
+  }
+
+  function pintar() {
+    var h = leer();
+    lista.innerHTML = "";
+    for (var i = 0; i < h.length; i++) {
+      var li = document.createElement("li");
+      li.textContent = h[i];
+      lista.appendChild(li);
+    }
+  }
+
+  function anotar(titulo) {
+    titulo = (titulo || "").trim();
+    if (!titulo) return;
+    var h = leer();
+    if (h[0] === titulo) return;
+    h.unshift(titulo);
+    if (h.length > MAX) h = h.slice(0, MAX);
+    guardar(h);
+    pintar();
+  }
+
+  pintar();
+
+  try {
+    var fuente = new EventSource(
+      "https://api.zeno.fm/mounts/metadata/subscribe/" + STATION
+    );
+    fuente.onmessage = function (evento) {
+      try {
+        var datos = JSON.parse(evento.data);
+        if (datos && datos.streamTitle) anotar(datos.streamTitle);
+      } catch (e) {}
+    };
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
